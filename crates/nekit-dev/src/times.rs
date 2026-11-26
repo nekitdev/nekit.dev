@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use jiff::{
-    Timestamp, Zoned, civil,
+    Timestamp, ZonedDateTime, civil,
     tz::{Offset, TimeZone},
 };
 use serde::{Deserialize, Serialize};
@@ -54,8 +54,8 @@ pub fn age() -> i16 {
     age_from(BIRTHDAY)
 }
 
-pub fn zoned() -> Zoned {
-    Timestamp::now().to_zoned(TIME_ZONE)
+pub fn zoned() -> ZonedDateTime {
+    Timestamp::now().to_zoned_datetime(TIME_ZONE)
 }
 
 pub fn today() -> Date {

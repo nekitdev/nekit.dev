@@ -59,8 +59,8 @@ impl Tab {
     }
 }
 
-#[derive(Clone, Routable)]
 #[rustfmt::skip]
+#[derive(Clone, Routable)]
 pub enum Route {
     #[layout(Shell)]
         #[route("/")]

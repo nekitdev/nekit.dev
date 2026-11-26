@@ -1,5 +1,5 @@
 use jiff::{
-    Timestamp, Zoned,
+    Timestamp, ZonedDateTime,
     tz::{Offset, TimeZone},
 };
 use schemars::JsonSchema;
@@ -12,10 +12,10 @@ pub const TIME_ZONE: TimeZone = TimeZone::fixed(OFFSET);
 pub const RFC_3339: &str = "%Y-%m-%dT%H:%M:%S%:z";
 pub const WEEK_DAY: &str = "%A";
 
-pub fn now() -> Zoned {
+pub fn now() -> ZonedDateTime {
     let timestamp = Timestamp::now();
 
-    timestamp.to_zoned(TIME_ZONE)
+    timestamp.to_zoned_datetime(TIME_ZONE)
 }
 
 #[derive(Debug, Serialize, JsonSchema)]
@@ -27,7 +27,7 @@ pub struct View {
 }
 
 impl View {
-    pub fn new(zoned: Zoned) -> Self {
+    pub fn new(zoned: ZonedDateTime) -> Self {
         let date_time = zoned.strftime(RFC_3339).to_string();
         let week_day = zoned.strftime(WEEK_DAY).to_string();
 

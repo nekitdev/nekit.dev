@@ -3,7 +3,7 @@ use std::{fmt, time::Duration};
 use dioxus::{fullstack::ServerEvents, prelude::*};
 
 use bytesize::ByteSize as Bytes;
-use jiff::{RoundMode, SignedDuration, Span, SpanRound, Unit, Zoned};
+use jiff::{RoundMode, SignedDuration, Span, SpanRound, Unit, ZonedDateTime};
 use non_empty_str::{EmptyString, NonEmptyString};
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error};
 
@@ -74,7 +74,7 @@ pub async fn events() -> Result<ServerEvents<Host>> {
 pub struct Value<T> {
     name: String,
     option: Option<T>,
-    updated: Option<Zoned>,
+    updated: Option<ZonedDateTime>,
     failing: bool,
 }
 
