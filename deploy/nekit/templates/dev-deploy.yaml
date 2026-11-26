@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nekit-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nekit-dev
+  template:
+    metadata:
+      labels:
+        app: nekit-dev
+    spec:
+      initContainers:
+        - name: blog-sync
+          image: "{{ .Values.sync.image }}:{{ .Values.sync.tag }}"
+          restartPolicy: Always
+          args:
+            - --repo={{ .Values.sync.blog }}
+            - --ref={{ .Values.sync.ref }}
+            - --root=/blog/sync
+            - --link=current
+            - --period={{ .Values.sync.period }}
+          startupProbe:
+            exec:
+              command: ["test", "-e", "/blog/sync/current"]
+            periodSeconds: 2
+            failureThreshold: 60
+          volumeMounts:
+            - name: blog
+              mountPath: /blog
+      containers:
+        - name: nekit-dev
+          image: "{{ .Values.images }}/{{ .Values.dev.image }}:{{ .Values.dev.tag }}"
+          ports:
+            - containerPort: {{ .Values.dev.port }}
+          env:
+            - name: PORT
+              value: "{{ .Values.dev.port }}"
+            - name: NEKIT_BATTERY_URL
+              value: "http://nekit-battery:{{ .Values.battery.port }}/"
+            - name: NEKIT_BLOG
+              value: /blog/sync/current
+          volumeMounts:
+            - name: os-release
+              mountPath: /etc/os-release
+              readOnly: true
+            - name: blog
+              mountPath: /blog
+              readOnly: true
+      volumes:
+        # mirror host system info
+        - name: os-release
+          hostPath:
+            path: /etc/os-release
+            type: File
+        - name: blog
+          emptyDir: {}

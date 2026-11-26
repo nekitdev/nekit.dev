@@ -1,0 +1,13 @@
+apiVersion: v2
+name: nekit
+description: nekit chart used for deployment
+version: 0.1.0
+appVersion: 0.1.0
+type: application
+home: https://nekit.dev/
+sources:
+  - https://github.com/nekitdev/nekit.dev
+maintainers:
+  - name: nekitdev
+    email: nekit@nekit.dev
+    url: https://nekit.dev/

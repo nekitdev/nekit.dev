@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nekit-battery
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nekit-battery
+  template:
+    metadata:
+      labels:
+        app: nekit-battery
+    spec:
+      containers:
+        - name: nekit-battery
+          image: "{{ .Values.images }}/{{ .Values.battery.image }}:{{ .Values.battery.tag }}"
+          ports:
+            - containerPort: {{ .Values.battery.port }}
+          env:
+            - name: NEKIT_BATTERY_PORT
+              value: "{{ .Values.battery.port }}"
+            - name: NEKIT_BATTERY_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nekit-battery-key
+                  key: key

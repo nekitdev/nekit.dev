@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nekit-me
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nekit-me
+  template:
+    metadata:
+      labels:
+        app: nekit-me
+    spec:
+      containers:
+        - name: nekit-me
+          image: "{{ .Values.images }}/{{ .Values.me.image }}:{{ .Values.me.tag }}"
+          ports:
+            - containerPort: {{ .Values.me.port }}
+          env:
+            - name: NEKIT_ME_PORT
+              value: "{{ .Values.me.port }}"
+            - name: NEKIT_ME_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nekit-me-key
+                  key: key

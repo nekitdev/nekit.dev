@@ -1,0 +1,29 @@
+images: ghcr.io/nekitdev
+
+sync:
+  image: registry.k8s.io/git-sync/git-sync
+  tag: v4.8.0
+  period: 60s
+  blog: https://github.com/nekitdev/blog
+  ref: main
+
+dev:
+  image: nekit-dev
+  tag: latest
+  port: 6942
+  nodePort: 30042
+serve:
+  image: nekit-serve
+  tag: latest
+  port: 6969
+  nodePort: 30069
+battery:
+  image: nekit-battery
+  tag: latest
+  port: 6913
+  nodePort: 30013
+me:
+  image: nekit-me
+  tag: latest
+  port: 6900
+  nodePort: 30000

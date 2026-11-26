@@ -1,3 +1,7 @@
+# macos
+
+.DS_Store
+
 # build artifacts
 
 target/
