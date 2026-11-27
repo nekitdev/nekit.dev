@@ -1,4 +1,4 @@
-name: build
+name: deploy
 
 on:
   push:
@@ -78,3 +78,52 @@ jobs:
             -t ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:latest \
             ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:${{ github.sha }}-amd64 \
             ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:${{ github.sha }}-arm64
+
+  deploy:
+    needs: merge
+
+    runs-on: ubuntu-latest
+
+    environment: production
+
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v5
+
+      - name: Deploy
+        shell: bash
+        env:
+          KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
+          NEKIT_BATTERY_KEY: ${{ secrets.NEKIT_BATTERY_KEY }}
+          NEKIT_ME_KEY: ${{ secrets.NEKIT_ME_KEY }}
+          TAG: ${{ github.sha }}
+        run: |
+          printf "%s" "$KUBECONFIG_DATA" > "$RUNNER_TEMP/kubeconfig"
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+
+          helm upgrade --install nekit deploy/nekit \
+            --namespace nekit \
+            --atomic --wait --timeout 5m \
+            --set dev.tag="$TAG" \
+            --set serve.tag="$TAG" \
+            --set battery.tag="$TAG" \
+            --set me.tag="$TAG"
+            --set-file battery.key=<(printf "%s" "$NEKIT_BATTERY_KEY") \
+            --set-file me.key=<(printf "%s" "$NEKIT_ME_KEY")

@@ -11,6 +11,8 @@ spec:
     metadata:
       labels:
         app: nekit-battery
+      annotations:
+        checksum/key: {{ .Values.battery.key | sha256sum }}
     spec:
       containers:
         - name: nekit-battery

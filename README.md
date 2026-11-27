@@ -1,3 +1,8 @@
-# [`nekit.dev`][nekit.dev]
+# [`nekit.dev`][web]
 
-[nekit.dev]: https://nekit.dev/
+[![deploy][deploy-badge]][web]
+
+> _Personal website._
+
+[web]: https://nekit.dev/
+[deploy-badge]: https://github.com/nekitdev/nekit.dev/workflows/deploy/badge.svg

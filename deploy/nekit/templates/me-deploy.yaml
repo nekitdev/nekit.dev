@@ -11,6 +11,8 @@ spec:
     metadata:
       labels:
         app: nekit-me
+      annotations:
+        checksum/key: {{ .Values.me.key | sha256sum }}
     spec:
       containers:
         - name: nekit-me
