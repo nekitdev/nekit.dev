@@ -120,10 +120,10 @@ jobs:
 
           helm upgrade --install nekit deploy/nekit \
             --namespace nekit \
-            --atomic --wait --timeout 5m \
+            --rollback-on-failure --wait --timeout 5m \
             --set dev.tag="$TAG" \
             --set serve.tag="$TAG" \
             --set battery.tag="$TAG" \
-            --set me.tag="$TAG"
+            --set me.tag="$TAG" \
             --set-file battery.key=<(printf "%s" "$NEKIT_BATTERY_KEY") \
             --set-file me.key=<(printf "%s" "$NEKIT_ME_KEY")

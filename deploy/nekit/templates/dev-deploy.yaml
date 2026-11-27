@@ -42,6 +42,10 @@ spec:
               value: "http://nekit-battery:{{ .Values.battery.port }}/"
             - name: NEKIT_BLOG
               value: /blog/sync/current
+            - name: NEKIT_HOST_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
           volumeMounts:
             - name: os-release
               mountPath: /etc/os-release

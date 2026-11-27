@@ -1,4 +1,4 @@
-use std::{sync::LazyLock, thread, time::Duration};
+use std::{env, sync::LazyLock, thread, time::Duration};
 
 use bytesize::ByteSize as Bytes;
 use sysinfo::{
@@ -11,6 +11,8 @@ use crate::host::{
     DURATION, Float, Host, Load, NEGATIVE_LOAD, Name, PERCENT, Percent, SpecificLoad, Temperature,
     Uptime, Usage, WRONG_USAGE, uptime_span,
 };
+
+const HOST_NAME: &str = "NEKIT_HOST_NAME";
 
 const READ: &str = "failed to read host info";
 const COMPONENTS: &str = "failed to read host components";
@@ -143,15 +145,22 @@ impl Monitor {
 
         // name
 
-        match System::host_name() {
+        match env::var(HOST_NAME) {
             Ok(string) => {
                 let result = Name::new(string);
 
                 host.name.record(result);
             }
-            Err(error) => {
-                host.name.record_error(error);
-            }
+            Err(_) => match System::host_name() {
+                Ok(string) => {
+                    let result = Name::new(string);
+
+                    host.name.record(result);
+                }
+                Err(error) => {
+                    host.name.record_error(error);
+                }
+            },
         }
 
         // uptime
