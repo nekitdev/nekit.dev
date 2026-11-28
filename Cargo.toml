@@ -67,10 +67,6 @@ default-features = false
 version = "0.13.6"
 default-features = false
 
-[workspace.dependencies.pulldown-cmark-escape]
-version = "0.11.0"
-default-features = false
-
 [workspace.dependencies.refining]
 version = "0.3.0"
 default-features = false

@@ -1,12 +1,16 @@
 FROM rust:slim AS chef
 
-RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev curl && rm -rf /var/lib/apt/lists/*
 
-# install `cargo-chef` for caching dependencies
-RUN cargo install cargo-chef
+# add wasm target
+RUN rustup target add wasm32-unknown-unknown
 
-# install `dioxus-cli` for building later
-RUN cargo install dioxus-cli
+# install `cargo-binstall` for binary downloads
+RUN curl -L --proto "=https" --tlsv1.2 -sSf \
+  https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+
+# install `cargo-chef` for caching dependencies and `dx` for later builds
+RUN cargo binstall -y cargo-chef dioxus-cli@0.7.10
 
 WORKDIR /app
 
@@ -21,8 +25,13 @@ FROM chef AS builder
 
 COPY --from=planner /app/recipe.json recipe.json
 
-# build dependencies based on the recipe
-RUN cargo chef cook --release --package nekit-dev --recipe-path recipe.json
+# build server dependencies based on the recipe
+RUN cargo chef cook --release --package nekit-dev --no-default-features --features server \
+  --recipe-path recipe.json
+
+# build web dependencies afterwards
+RUN cargo chef cook --release --package nekit-dev --target wasm32-unknown-unknown \
+  --no-default-features --features web --recipe-path recipe.json
 
 COPY . .
 
