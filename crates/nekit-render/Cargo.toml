@@ -30,9 +30,6 @@ features = ["default", "serde"]
 workspace = true
 features = ["std", "serde"]
 
-[dependencies.pid1]
-workspace = true
-
 [dependencies.pulldown-cmark]
 workspace = true
 features = ["html"]
@@ -48,9 +45,6 @@ features = ["std"]
 [dependencies.toml]
 workspace = true
 features = ["default"]
-
-[dependencies.trait-aliases]
-workspace = true
 
 [dependencies.typst]
 workspace = true
