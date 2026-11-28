@@ -121,7 +121,7 @@ jobs:
           helm upgrade --install nekit deploy/nekit \
             --namespace nekit \
             --rollback-on-failure --wait --timeout 5m \
-            --set dev.tag=does-not-exist \
+            --set dev.tag="$TAG" \
             --set serve.tag="$TAG" \
             --set battery.tag="$TAG" \
             --set me.tag="$TAG" \
